@@ -2,6 +2,8 @@
 
 Continuous integration (automatic checks on every push and pull request) and continuous deployment (shipping when checks pass). On Vercel-style hosts, deployment is already wired to git; CI adds the checks that should block a bad deploy.
 
+CI is not part of the [baseline](../baseline.md). Every project already type-checks before each commit (Claude Code) and in the host's build, so on a new project with no tests CI mostly repeats the build. Add it once a project has tests worth guarding or real users.
+
 ## Decide
 
 ### Questions to ask
@@ -47,11 +49,13 @@ Continuous integration (automatic checks on every push and pull request) and con
 
 **Pre-commit hooks** ◆
 - Pros: fast feedback.
+- Cons: Claude Code already runs the checks before committing (per `CLAUDE.md`), so a hook mostly adds waiting.
+- Pick when: you commit a lot by hand outside Claude Code.
 - What you'll learn: git hooks, lint-staged.
 
 ### How to choose
 
-1. Every project: an Actions workflow running typecheck, lint, tests and build on PRs and pushes.
+1. Once a project has tests worth guarding or real users: an Actions workflow running `npm run check` and `npm run build` on pushes and PRs. Before that, the baseline (type check before commits and in the build) covers it.
 2. Add Dependabot (simplest) or Renovate (more control).
 3. Working through PRs → add branch protection with required checks.
 4. Libraries or versioned products → release automation.
@@ -64,7 +68,7 @@ Continuous integration (automatic checks on every push and pull request) and con
 - [ ] `.github/workflows/ci.yml`:
   - `on: [push, pull_request]` (or `push` to main + `pull_request`).
   - `actions/checkout`, `actions/setup-node` with `node-version` from `.nvmrc` and `cache: npm`.
-  - `npm ci`, then `npm run typecheck`, `npm run lint`, `npm run test:run`, `npm run build`.
+  - `npm ci`, then `npm run check` (type check, plus lint and tests if the project has them), then `npm run build`.
 - [ ] Provide dummy build-time env vars in the workflow if the build needs them (e.g. `DATABASE_URL: postgres://dummy`), real secrets only when a job truly needs them.
 - [ ] E2E job: install browsers (`npx playwright install --with-deps`), run against a local build or the preview URL; upload the report as an artifact.
 - [ ] Python: `astral-sh/setup-uv`, `uv sync`, `uv run pytest`.
@@ -74,7 +78,7 @@ Continuous integration (automatic checks on every push and pull request) and con
 - [ ] A PR shows the CI checks; a failing test turns the check red.
 
 **Gotchas**
-- Pin action versions (`@v4` or a commit SHA).
+- Pin action versions (a major tag like `@v7`, or a commit SHA). Majors move every year or so; check each action's README when setting up.
 - Secrets aren't available to workflows triggered by PRs from forks.
 
 ### Dependabot / Renovate

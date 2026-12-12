@@ -13,9 +13,10 @@ The reference content lives in this plugin, not in this skill's folder:
 
 - Overview and big-picture decisions: `${CLAUDE_PLUGIN_ROOT}/README.md`
 - One file per component: `${CLAUDE_PLUGIN_ROOT}/components/<component>.md`
-- Template for the output: `stack-template.md` in this skill's folder
+- The baseline every project gets (type check early and late, plus `CLAUDE.md`): `${CLAUDE_PLUGIN_ROOT}/baseline.md`
+- Templates for the output: `stack-template.md` and `claude-md-template.md` in this skill's folder
 
-If `${CLAUDE_PLUGIN_ROOT}` was not substituted or the path doesn't exist, look two levels up from this skill's folder (`../../README.md`, `../../components/`). If neither works, read the same paths from the GitHub repo `rishipkothari/dev-stack-playbook` (branch `main`), via `https://raw.githubusercontent.com/rishipkothari/dev-stack-playbook/main/<path>` or the GitHub connector.
+If `${CLAUDE_PLUGIN_ROOT}` was not substituted or the path doesn't exist, look two levels up from this skill's folder (`../../README.md`, `../../baseline.md`, `../../components/`). If neither works, read the same paths from the GitHub repo `rishipkothari/dev-stack-playbook` (branch `main`), via `https://raw.githubusercontent.com/rishipkothari/dev-stack-playbook/main/<path>` or the GitHub connector.
 
 **Project history** (`projects.md`) changes between plugin updates, so always read it from the GitHub repo (`main`), not from the installed copy. If you can't reach it, carry on without coverage data and say so.
 
@@ -62,17 +63,21 @@ For each component:
 5. Recommend one, and say why. If a ✦ distinctive or never-used option is a reasonable fit, point it out as a learning opportunity, with the cost of choosing it.
 6. Record the user's choice, the main alternative considered, and the reason.
 
+The baseline (read `baseline.md`) is not a choice: every project type-checks before each commit and in its build, and gets a `CLAUDE.md`. Lint, tests and CI are optional and come up under **testing** and **ci-cd** as normal decisions. Recommend keeping lint when the scaffolder sets it up, tests for logic that matters (money, dates, parsing), and CI only once a project has tests worth guarding or real users. Don't push CI onto a new project.
+
 ### Step 4: The "one new thing" check
 
 Every project should include at least one option the user hasn't used before (per `projects.md`), in at least one component. If none is chosen yet, suggest the lowest-risk place to add one. Mark new options with ★ in the record.
 
-### Step 5: Write `docs/stack.md`
+### Step 5: Write `docs/stack.md` and `CLAUDE.md`
 
 1. Fill in `stack-template.md` (this skill's folder) with everything decided. Include the env var inventory: for each chosen option, list the env vars from its `## Configure` section.
-2. Order the setup checklist by dependency (the component order above, adjusted for this project).
-3. Write the file to `docs/stack.md` in the project. If you can't write files (e.g. a chat without file access), give the full Markdown to the user.
-4. Show a short recap of the choices.
-5. Ask before committing; follow the project's own rules about commits and pushes.
+2. Order the setup checklist by dependency (the component order above, adjusted for this project). The baseline goes right after the framework, because it needs the project scaffolded and should be in place before feature code piles up.
+3. Write the file to `docs/stack.md` in the project.
+4. Write `CLAUDE.md` at the project root from `claude-md-template.md`, with the real commands for the chosen framework and language. It's what makes Claude Code run the type check before every commit, the early half of the baseline. If a `CLAUDE.md` already exists, add the missing sections instead of replacing it. New projects start with "push straight to `main`" in the Git section.
+5. If you can't write files (e.g. a chat without file access), give the full Markdown of both files to the user.
+6. Show a short recap of the choices.
+7. Ask before committing; follow the project's own rules about commits and pushes.
 
 ### Step 6: Next steps
 

@@ -8,13 +8,14 @@ It has three layers:
 2. **Select.** Each project gets a `docs/stack.md` in its own repo that records the decisions, the reasoning and the final choices.
 3. **Configure.** Each component file has a Configure half: the checklist you work from while actually implementing.
 
-Plus a central history, [`projects.md`](projects.md), of every project and what it used, with a coverage summary of what you've tried and what you haven't.
+Plus a small **baseline**, [`baseline.md`](baseline.md), that every project gets whatever it picks: a type check that runs early (Claude Code, before every commit, via `CLAUDE.md`) and late (the host's build, on every deploy). And a central history, [`projects.md`](projects.md), of every project and what it used, with a coverage summary of what you've tried and what you haven't.
 
 The goal is breadth of skill, not just shipping. Every component lists a **default** (most recommended), **alternatives** (popular, with a different trade-off) and **distinctive** picks (less common, but each teaches something the defaults don't).
 
 ## Contents
 
 - [How to use it](#how-to-use-it)
+- [The baseline](#the-baseline)
 - [Install and update](#install-and-update)
 - [Big-picture decisions](#big-picture-decisions)
 - [Component map](#component-map)
@@ -36,6 +37,15 @@ Without Claude, read this README top to bottom for the overview, then open the c
 ### The "one new thing" rule
 
 Every project picks at least one option that's new to you in at least one layer. `plan-stack` reads the coverage summary in `projects.md` to suggest candidates. New options are marked ★ in `docs/stack.md` and in `projects.md`.
+
+## The baseline
+
+Component choices vary by project; the baseline doesn't. Every project gets:
+
+- **A type check, early and late.** Early: `CLAUDE.md` has Claude Code run `npm run check` before every commit. Late: the `build` script type-checks, and the host runs it on every deploy, so a type error is caught even when Claude isn't the one writing the code.
+- **A `CLAUDE.md`**: the project's standing instructions for Claude Code (commands, rules), written by `plan-stack` alongside `docs/stack.md`.
+
+Lint and tests are optional (keep lint when the scaffolder sets it up; test logic that matters). CI comes later, once a project has tests worth guarding or real users. Details and the reasoning are in [`baseline.md`](baseline.md).
 
 ## Install and update
 
@@ -149,10 +159,11 @@ Each component file has a **Decide** half (options, trade-offs, questions) and a
 ```
 .claude-plugin/plugin.json      plugin manifest (no version: every commit is an update)
 skills/
-  plan-stack/                   interview → docs/stack.md (template included)
+  plan-stack/                   interview → docs/stack.md + CLAUDE.md (templates included)
   setup-component/              implement one component from its Configure half
   log-project/                  update projects.md and its coverage summary
   add-option/                   add a new option to a component file
+baseline.md                     what every project gets: type check early and late, CLAUDE.md
 components/                     one file per component: Decide + Configure
 projects.md                     central project history + coverage
 README.md                       this overview

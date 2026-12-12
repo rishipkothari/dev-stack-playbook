@@ -11,6 +11,8 @@
 
 ## Big-picture decisions
 
+Every project also gets the baseline from the playbook's `baseline.md` (type check before each commit and in the build, plus `CLAUDE.md`). It isn't a decision, so it isn't listed here unless something is an exception.
+
 | Decision | Choice | Why |
 | :- | :- | :- |
 | Application shape | | |
@@ -67,6 +69,8 @@ One short section per component that was actually decided (skip "Not needed" one
 
 Work through these with the `setup-component` skill, in this order. Tick them off as they're done.
 
+- [ ] Frontend framework: <option> (scaffold the project)
+- [ ] Baseline: build type-checks, `typecheck` and `check` scripts, `CLAUDE.md` (see `baseline.md` in the playbook)
 - [ ] <Component>: <option>
 - [ ] …
 
