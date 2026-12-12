@@ -11,6 +11,8 @@
 
 ## Big-picture decisions
 
+Every project also gets the baseline (check scripts, `CLAUDE.md`, CI) from the playbook's `baseline.md`; it isn't a decision, so it isn't listed here unless something is an exception.
+
 | Decision | Choice | Why |
 | :- | :- | :- |
 | Application shape | | |
@@ -67,8 +69,11 @@ One short section per component that was actually decided (skip "Not needed" one
 
 Work through these with the `setup-component` skill, in this order. Tick them off as they're done.
 
+- [ ] Frontend framework: <option> (scaffold the project)
+- [ ] Baseline: check scripts, `CLAUDE.md`, CI workflow (see `baseline.md` in the playbook)
 - [ ] <Component>: <option>
 - [ ] …
+- [ ] When the project goes live: branch rule on `main`, and the Git section of `CLAUDE.md` updated
 
 ## Costs
 

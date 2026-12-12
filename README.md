@@ -8,13 +8,14 @@ It has three layers:
 2. **Select.** Each project gets a `docs/stack.md` in its own repo that records the decisions, the reasoning and the final choices.
 3. **Configure.** Each component file has a Configure half: the checklist you work from while actually implementing.
 
-Plus a central history, [`projects.md`](projects.md), of every project and what it used, with a coverage summary of what you've tried and what you haven't.
+Plus a **baseline**, [`baseline.md`](baseline.md), that every project gets whatever it picks: check scripts (type check, lint, tests), a `CLAUDE.md` that has Claude Code run them before every commit, and a CI workflow that runs them on every push. And a central history, [`projects.md`](projects.md), of every project and what it used, with a coverage summary of what you've tried and what you haven't.
 
 The goal is breadth of skill, not just shipping. Every component lists a **default** (most recommended), **alternatives** (popular, with a different trade-off) and **distinctive** picks (less common, but each teaches something the defaults don't).
 
 ## Contents
 
 - [How to use it](#how-to-use-it)
+- [The baseline](#the-baseline)
 - [Install and update](#install-and-update)
 - [Big-picture decisions](#big-picture-decisions)
 - [Component map](#component-map)
@@ -36,6 +37,16 @@ Without Claude, read this README top to bottom for the overview, then open the c
 ### The "one new thing" rule
 
 Every project picks at least one option that's new to you in at least one layer. `plan-stack` reads the coverage summary in `projects.md` to suggest candidates. New options are marked ★ in `docs/stack.md` and in `projects.md`.
+
+## The baseline
+
+Component choices vary by project; the baseline doesn't. Every project gets:
+
+- **Check scripts**: `typecheck`, `lint`, `test`, and `check` to run them all (Python: Ruff and pytest).
+- **`CLAUDE.md`**: the project's standing instructions for Claude Code, including "run the checks before every commit."
+- **CI**: a GitHub Actions workflow running the checks and build on every push and PR; plus a branch rule on `main` once the project goes live.
+
+`plan-stack` writes `CLAUDE.md` alongside `docs/stack.md` and puts the baseline in every setup checklist; `setup-component` sets it up. Details, templates and the reasoning (where the checks run, why there's no pre-commit hook) are in [`baseline.md`](baseline.md).
 
 ## Install and update
 
@@ -149,10 +160,11 @@ Each component file has a **Decide** half (options, trade-offs, questions) and a
 ```
 .claude-plugin/plugin.json      plugin manifest (no version: every commit is an update)
 skills/
-  plan-stack/                   interview → docs/stack.md (template included)
+  plan-stack/                   interview → docs/stack.md + CLAUDE.md (templates included)
   setup-component/              implement one component from its Configure half
   log-project/                  update projects.md and its coverage summary
   add-option/                   add a new option to a component file
+baseline.md                     what every project gets: check scripts, CLAUDE.md, CI
 components/                     one file per component: Decide + Configure
 projects.md                     central project history + coverage
 README.md                       this overview

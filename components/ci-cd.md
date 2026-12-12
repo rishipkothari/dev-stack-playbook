@@ -2,6 +2,8 @@
 
 Continuous integration (automatic checks on every push and pull request) and continuous deployment (shipping when checks pass). On Vercel-style hosts, deployment is already wired to git; CI adds the checks that should block a bad deploy.
 
+A CI workflow running the project's checks is part of the [baseline](../baseline.md) for every project, and the branch rule is added when a project goes live. This file covers how to set those up and what goes beyond them.
+
 ## Decide
 
 ### Questions to ask
@@ -18,10 +20,10 @@ Continuous integration (automatic checks on every push and pull request) and con
 | :- | :- | :- | :- |
 | GitHub Actions + host git integration | ★ default | Checks in Actions, deploys by the host | Two systems to look at |
 | Dependabot / Renovate | ◆ alternative | Automated dependency update PRs | PR noise without grouping |
-| Branch protection + required checks | ✦ distinctive | Making CI actually block merges | Slower for solo hotfixes |
+| Branch protection + required checks | ✦ distinctive | Making CI actually block merges (baseline once live) | Slower for solo hotfixes |
 | Deploy from Actions (host CLI) | ◆ alternative | Hosts without git integration, or full control | More workflow code |
 | Release automation (release-please, Changesets) | ✦ distinctive | Versioned releases and changelogs | Overkill for most apps |
-| Pre-commit hooks (Husky / lefthook) | ◆ alternative | Catching issues before pushing | Can be bypassed; slows commits |
+| Pre-commit hooks (Husky / lefthook) | ◆ alternative | Catching issues before pushing | Can be bypassed; slows commits; redundant with the baseline |
 
 ### Option notes
 
@@ -35,6 +37,7 @@ Continuous integration (automatic checks on every push and pull request) and con
 
 **Branch protection** ✦
 - Pros: PRs can't merge until checks pass; Vercel can also wait for checks before promoting.
+- Pick when: the project goes live (part of the baseline from then on).
 - What you'll learn: PR-based workflow, required status checks, rulesets.
 
 **Deploy from Actions** ◆
@@ -47,13 +50,15 @@ Continuous integration (automatic checks on every push and pull request) and con
 
 **Pre-commit hooks** ◆
 - Pros: fast feedback.
+- Cons: not in the baseline. `CLAUDE.md` already has Claude Code run the checks before committing and CI runs them after pushing, so a hook mostly adds waiting.
+- Pick when: you commit a lot by hand outside Claude Code.
 - What you'll learn: git hooks, lint-staged.
 
 ### How to choose
 
-1. Every project: an Actions workflow running typecheck, lint, tests and build on PRs and pushes.
+1. Every project (baseline): an Actions workflow running `npm run check` and the build on pushes and PRs.
 2. Add Dependabot (simplest) or Renovate (more control).
-3. Working through PRs → add branch protection with required checks.
+3. Project goes live, or you already work through PRs → add branch protection with required checks (baseline once live).
 4. Libraries or versioned products → release automation.
 
 ## Configure
@@ -61,10 +66,10 @@ Continuous integration (automatic checks on every push and pull request) and con
 ### GitHub Actions + host integration
 
 **Setup**
-- [ ] `.github/workflows/ci.yml`:
+- [ ] `.github/workflows/ci.yml` from [baseline → CI](../baseline.md#ci) (TypeScript and Python versions):
   - `on: [push, pull_request]` (or `push` to main + `pull_request`).
-  - `actions/checkout`, `actions/setup-node` with `node-version` from `.nvmrc` and `cache: npm`.
-  - `npm ci`, then `npm run typecheck`, `npm run lint`, `npm run test:run`, `npm run build`.
+  - `actions/checkout`, `actions/setup-node` with `node-version` (or from `.nvmrc`) and `cache: npm`.
+  - `npm ci`, then `npm run check`, then `npm run build`.
 - [ ] Provide dummy build-time env vars in the workflow if the build needs them (e.g. `DATABASE_URL: postgres://dummy`), real secrets only when a job truly needs them.
 - [ ] E2E job: install browsers (`npx playwright install --with-deps`), run against a local build or the preview URL; upload the report as an artifact.
 - [ ] Python: `astral-sh/setup-uv`, `uv sync`, `uv run pytest`.
@@ -74,7 +79,7 @@ Continuous integration (automatic checks on every push and pull request) and con
 - [ ] A PR shows the CI checks; a failing test turns the check red.
 
 **Gotchas**
-- Pin action versions (`@v4` or a commit SHA).
+- Pin action versions (a major tag like `@v7`, or a commit SHA). Majors move every year or so; check each action's README when setting up.
 - Secrets aren't available to workflows triggered by PRs from forks.
 
 ### Dependabot / Renovate

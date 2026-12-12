@@ -16,7 +16,7 @@ Automated checks that the code does what you think. A small personal project sti
 
 | Option | Tier | Best for | Main trade-off |
 | :- | :- | :- | :- |
-| TypeScript `tsc --noEmit` + ESLint | ★ default | Catching whole classes of bugs for free | Not behavior tests |
+| TypeScript `tsc --noEmit` + ESLint | ★ default (baseline) | Catching whole classes of bugs for free | Not behavior tests |
 | Vitest | ★ default | Unit and integration tests for TS/Vite/Next projects | — |
 | Playwright | ★ default | End-to-end browser tests of real flows | Slower; needs a running app |
 | Testing Library | ◆ alternative | Testing React components the way users use them | Needs a DOM environment (jsdom/happy-dom) |
@@ -29,6 +29,7 @@ Automated checks that the code does what you think. A small personal project sti
 ### Option notes
 
 **Type check + lint** ★
+- Part of the [baseline](../baseline.md): every project gets it, so it isn't a decision.
 - Pros: zero-maintenance safety net; catches typos, null errors, wrong props.
 - What you'll learn: strict TypeScript settings, lint rules worth having.
 
@@ -64,7 +65,7 @@ Automated checks that the code does what you think. A small personal project sti
 
 ### How to choose
 
-1. Always: type check + lint.
+1. Always: type check + lint (the [baseline](../baseline.md)).
 2. Logic-heavy code → Vitest (add fast-check for math/date logic).
 3. Critical flows → 3–10 Playwright tests, not hundreds.
 4. Component-heavy UI → Testing Library on top of Vitest.
@@ -74,13 +75,15 @@ Automated checks that the code does what you think. A small personal project sti
 
 ### Type check + lint
 
+Set up as part of the [baseline](../baseline.md), which has the scripts (`typecheck`, `lint`, `test`, `check`), the CI workflow and the `CLAUDE.md` rule that makes Claude Code run them before every commit.
+
 **Setup**
 - [ ] `tsconfig.json` with `"strict": true`.
-- [ ] Scripts: `"typecheck": "tsc --noEmit"`, `"lint": "eslint ."` (or Biome: `npx @biomejs/biome init`, `biome check`).
-- [ ] Run both in CI (see [ci-cd](ci-cd.md)).
+- [ ] ESLint installed with the framework's config (see [framework](framework.md)), or Biome instead: `npx @biomejs/biome init`, `"lint": "biome check"`.
+- [ ] The baseline's check scripts.
 
 **Verify**
-- [ ] Introducing a type error makes `npm run typecheck` fail.
+- [ ] Introducing a type error makes `npm run check` fail; so does an unused variable.
 
 ### Vitest
 
@@ -88,10 +91,10 @@ Automated checks that the code does what you think. A small personal project sti
 - [ ] `npm i -D vitest` (plus `@vitejs/plugin-react` and `jsdom` or `happy-dom` for component tests).
 - [ ] `vitest.config.ts` with path aliases matching `tsconfig` (`vite-tsconfig-paths`).
 - [ ] Tests next to code (`calc.test.ts`) or in `tests/`.
-- [ ] Scripts: `"test": "vitest"`, `"test:run": "vitest run"`, coverage with `--coverage`.
+- [ ] Scripts: `"test": "vitest run"` (runs once; what `check`, Claude Code and CI call), `"test:watch": "vitest"` for a terminal, coverage with `--coverage`.
 
 **Verify**
-- [ ] `npm run test:run` passes; a deliberately broken function makes a test fail.
+- [ ] `npm test` passes; a deliberately broken function makes a test fail.
 
 ### Playwright
 
@@ -150,4 +153,4 @@ Automated checks that the code does what you think. A small personal project sti
 
 ## Related
 
-- [`ci-cd.md`](ci-cd.md), [`environments.md`](environments.md).
+- [`baseline.md`](../baseline.md), [`ci-cd.md`](ci-cd.md), [`environments.md`](environments.md).

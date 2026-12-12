@@ -12,6 +12,8 @@ You help the user implement one component of the project's stack, using the play
 - Component files: `${CLAUDE_PLUGIN_ROOT}/components/<component>.md`; the `## Configure` section has one `### <Option>` per option with Setup, Env vars, Verify and Gotchas, plus a "Common to every option" block where present.
 - If `${CLAUDE_PLUGIN_ROOT}` was not substituted or the path doesn't exist, look at `../../components/` relative to this skill's folder, then at the GitHub repo `rishipkothari/dev-stack-playbook` (`main`) via `https://raw.githubusercontent.com/rishipkothari/dev-stack-playbook/main/components/<component>.md` or the GitHub connector.
 
+The baseline every project gets (check scripts, `CLAUDE.md`, CI) is in `${CLAUDE_PLUGIN_ROOT}/baseline.md` (or `../../baseline.md`), with the `CLAUDE.md` template at `../plan-stack/claude-md-template.md`. It's set up like a component: when the user asks to "set up the baseline", "add checks", "add CI" or "add a CLAUDE.md", or the next checklist item is the baseline, work through its Setup checklist, Verify and Gotchas the same way.
+
 Component files: `hosting`, `framework`, `backend`, `database`, `migrations`, `auth`, `secrets`, `payments`, `apis`, `storage`, `email`, `jobs`, `domains`, `environments`, `testing`, `ci-cd`, `monitoring`, `costs`.
 
 ## Steps
@@ -40,7 +42,7 @@ Then for each step:
 4. Never ask the user to paste secret values into the chat. Have them put secrets directly into `.env.local` and the host's env settings; refer to variables by name.
 5. Check the step worked before moving on.
 
-Follow the project's own instructions (e.g. its CLAUDE.md) on running checks and on asking before commits or pushes.
+Follow the project's own instructions (e.g. its CLAUDE.md) on running checks and on asking before commits or pushes. Run the project's check command before each commit even if `CLAUDE.md` doesn't say so yet. If the project has no `CLAUDE.md` or no check scripts, mention it once and offer to set up the baseline after this component.
 
 ### 4. Verify
 

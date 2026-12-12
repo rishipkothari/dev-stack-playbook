@@ -95,11 +95,12 @@ The framework that renders the user interface, and often (for full-stack framewo
 ### Next.js (App Router)
 
 **Setup**
-- [ ] `npx create-next-app@latest` → TypeScript yes, ESLint yes, App Router yes, `src/` directory (optional, choose one convention and keep it), Tailwind optional.
+- [ ] `npx create-next-app@latest` → TypeScript yes, ESLint yes, App Router yes, `src/` directory (optional, choose one convention and keep it), Tailwind optional. Saying yes to ESLint matters: since Next.js 16 there's no `next lint`, so nothing lints unless ESLint is installed.
 - [ ] Keep `next.config.(mjs|ts)` minimal; add redirects, images or headers only when needed.
 - [ ] Decide the auth gate location: `middleware.ts` for route protection, server-side checks in each data access path regardless.
 - [ ] Put server-only code (database, secrets) in modules imported only from server components, route handlers or server actions. Add `import "server-only"` to those modules to make accidental client imports fail the build.
-- [ ] Add scripts: `dev`, `build`, `start`, `lint`, and a `typecheck` script running `tsc --noEmit`.
+- [ ] Existing app without ESLint: `npm i -D eslint eslint-config-next`, then `eslint.config.mjs` spreading `eslint-config-next/core-web-vitals` (and `eslint-config-next/typescript`); see the Next.js ESLint docs.
+- [ ] Add the [baseline](../baseline.md) scripts: `lint` (`eslint .`), `typecheck` (`tsc --noEmit`), `test`, `check`, alongside `dev`, `build`, `start`.
 
 **Env vars**
 - Server-only by default. Only variables prefixed `NEXT_PUBLIC_` reach the browser, and they're inlined at build time, so never put secrets there.
@@ -113,11 +114,13 @@ The framework that renders the user interface, and often (for full-stack framewo
 - `"use client"` marks a boundary; everything it imports becomes client code.
 - Caching and revalidation defaults have changed between major versions; read the current docs for `fetch` caching and `revalidatePath`.
 - `next build` needs build-time env vars only if code reads them at import time; keep database clients lazy where possible.
+- TypeScript 7 breaks `typescript-eslint` if installed directly as `typescript`; the Next.js ESLint docs give `package.json` aliases that run TypeScript 6's API for linting alongside TypeScript 7.
 
 ### Vite + React (SPA)
 
 **Setup**
-- [ ] `npm create vite@latest` → React + TypeScript.
+- [ ] `npm create vite@latest` → React + TypeScript. The template includes ESLint and a `build` of `tsc -b && vite build`.
+- [ ] Add the [baseline](../baseline.md) scripts, with `"typecheck": "tsc -b"` (not `tsc --noEmit`: the template's root `tsconfig.json` only points to other configs, so `--noEmit` on it checks nothing).
 - [ ] Add a router (React Router or TanStack Router) and a data-fetching library (TanStack Query).
 - [ ] Point API calls at a base URL from `import.meta.env.VITE_API_URL`.
 - [ ] Configure the host for SPA fallback (all paths serve `index.html`).
