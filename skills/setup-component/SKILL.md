@@ -51,7 +51,7 @@ Run every item in the option's **Verify** list that can be run (build, tests, a 
 ### 5. Record it
 
 Update `docs/stack.md`:
-- Tick the component in the Setup checklist.
+- Tick the component in the Setup checklist, and update the rest of `docs/stack.md` that the setup changed (env vars, costs, a Log line), in the same commit as the setup.
 - Fill in or correct the Environment variables table.
 - Add anything learned (surprises, deviations from the plan) to Decision notes, Open questions, and a dated line in the Log.
 

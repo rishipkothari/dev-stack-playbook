@@ -44,6 +44,8 @@ Claude Code reads `CLAUDE.md` at the start of every session. It's the project's 
 
 Start from [`skills/plan-stack/claude-md-template.md`](skills/plan-stack/claude-md-template.md). Keep it short (well under a page): it's loaded into every session, so every line costs context. Put details in `docs/stack.md` and link to it. Add a rule when Claude repeats a mistake; delete rules that no longer apply.
 
+The template also tells Claude to keep `docs/stack.md` current in the same commit as each change (checklist ticks, stack changes, status, log) and to offer `log-project` when the status or stack changes, so the project's record and the central history don't drift.
+
 If the project already has a `CLAUDE.md`, add the missing sections rather than replacing it.
 
 ## Where the checks run
